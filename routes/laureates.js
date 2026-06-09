@@ -25,7 +25,8 @@ router.get('/stats/countries', async (req, res) => {
           count: { $sum: 1 },
           laureates: { 
             $push: { 
-              name: { $concat: [{ $ifNull: ['$firstname', ''] }, ' ', { $ifNull: ['$surname', ''] }] } 
+              name: { $concat: [{ $ifNull: ['$firstname', ''] }, ' ', { $ifNull: ['$surname', ''] }] },
+              categories: '$prizes.category'
             } 
           }
         }
@@ -50,7 +51,7 @@ router.get('/stats/countries', async (req, res) => {
         lng: country.latlng[1] + jitterLng,
         count: match.count,
         flags: country.flags,
-        laureates: match.laureates.slice(0, 5)
+        laureates: match.laureates
       };
     }).filter(c => c !== null && c.count > 0);
 
@@ -59,8 +60,9 @@ router.get('/stats/countries', async (req, res) => {
     console.error("Błąd mapy:", error.message);
     res.status(500).json({ error: "Blad serwera" });
   }
+});
 
-  router.get('/stats/categories', async (req, res) => {
+router.get('/stats/categories', async (req, res) => {
   try {
     const db = getDB();
     const stats = await db.collection('NobelAPI').aggregate([
@@ -74,7 +76,6 @@ router.get('/stats/countries', async (req, res) => {
   }
 });
 
-
 router.get('/stats/years', async (req, res) => {
   try {
     const db = getDB();
@@ -87,8 +88,6 @@ router.get('/stats/years', async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: "Blad lat" });
   }
-});
-
 });
 
 module.exports = router;
